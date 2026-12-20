@@ -6,6 +6,8 @@ import { exec } from "node:child_process";
 import database from "../infra/database";
 import user from "../models/user";
 import session from "../models/session";
+import loja from "../models/loja";
+import sessionLoja from "../models/session-loja";
 
 async function waitForAllServices() {
   await waitForWebServer();
@@ -56,13 +58,26 @@ async function createUser(userObject) {
 async function createSession(userId) {
   return await session.create(userId);
 }
+async function createLoja(lojaObject) {
+  return await loja.create({
+    lojaname:
+      lojaObject?.lojaname || faker.internet.username().replace(/[_.-]/g, ""),
+    email: lojaObject?.email || faker.internet.email(),
+    password: lojaObject?.password || "validpassword",
+  });
+}
+
+async function createSessionLoja(lojaId) {
+  return await sessionLoja.create(lojaId);
+}
 
 const orchestrator = {
   waitForAllServices,
   clearDatabase,
-  runPendingMigrations,
   createUser,
   createSession,
+  createLoja,
+  createSessionLoja,
 };
 
 export default orchestrator;

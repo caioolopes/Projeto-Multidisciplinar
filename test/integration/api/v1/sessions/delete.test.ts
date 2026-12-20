@@ -7,7 +7,6 @@ import { beforeAll, describe, test, expect } from "vitest";
 beforeAll(async () => {
   await orchestrator.waitForAllServices();
   await orchestrator.clearDatabase();
-  await orchestrator.runPendingMigrations();
 });
 
 describe("DELETE /api/v1/sessions", () => {

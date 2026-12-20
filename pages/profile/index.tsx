@@ -90,7 +90,7 @@ export default function ProfilePage() {
           <p>{user?.email || "Carregando dados..."}</p>
           <div className="profile-card-note">
             <Icon name="user" size={17} /> Seus dados são usados para
-            identificar sua conta no CaixaCerto.
+            identificar sua conta na plataforma.
           </div>
         </section>
         <section className="panel">

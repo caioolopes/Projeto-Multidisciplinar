@@ -6,10 +6,7 @@ import { Icon } from "./finance";
 import { supportUrl } from "../config/support";
 
 const nav = [
-  { href: "/dashboard", label: "Visão geral", icon: "grid" },
-  { href: "/accounts-receivable", label: "Contas a receber", icon: "down" },
-  { href: "/accounts-payable", label: "Contas a pagar", icon: "up" },
-  { href: "/balance-sheet", label: "Balanço financeiro", icon: "chart" },
+  { href: "/listalojas", label: "Lojas cadastradas", icon: "grid" },
 ];
 
 type User = { username: string; email: string };
@@ -49,14 +46,14 @@ export default function AppShell({
 
   useEffect(() => {
     setTheme(
-      window.localStorage.getItem("caixacerto-theme") === "dark"
+      window.localStorage.getItem("platform-theme") === "dark"
         ? "dark"
         : "light",
     );
   }, []);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    window.localStorage.setItem("caixacerto-theme", theme);
+    window.localStorage.setItem("platform-theme", theme);
   }, [theme]);
   useEffect(() => setMobileOpen(false), [router.pathname]);
   useEffect(() => setProfileOpen(false), [router.pathname]);
@@ -108,11 +105,8 @@ export default function AppShell({
       )}
       <aside className={`app-sidebar ${mobileOpen ? "mobile-open" : ""}`}>
         <div className="sidebar-brand-row">
-          <Link href="/dashboard" className="brand" title="CaixaCerto">
+          <Link href="/listalojas" className="brand" title="Lojas cadastradas">
             <span className="brand-mark">C</span>
-            <span className="brand-name">
-              caixa<span>certo</span>
-            </span>
           </Link>
           <button
             className="icon-button collapse-button"

@@ -2,10 +2,12 @@ import { FormEvent, useEffect, useState } from "react";
 import { Icon } from "../components/finance";
 
 type AuthMode = "login" | "register";
+type AccountType = "cliente" | "loja";
 type ApiError = { message?: string; action?: string };
 
 export default function HomePage() {
   const [mode, setMode] = useState<AuthMode>("login");
+  const [accountType, setAccountType] = useState<AccountType>("cliente");
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -14,14 +16,14 @@ export default function HomePage() {
   const [feedback, setFeedback] = useState<ApiError | null>(null);
   useEffect(() => {
     setTheme(
-      window.localStorage.getItem("caixacerto-theme") === "dark"
+      window.localStorage.getItem("platform-theme") === "dark"
         ? "dark"
         : "light",
     );
   }, []);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    window.localStorage.setItem("caixacerto-theme", theme);
+    window.localStorage.setItem("platform-theme", theme);
   }, [theme]);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -30,21 +32,31 @@ export default function HomePage() {
     setFeedback(null);
     try {
       const response = await fetch(
-        mode === "login" ? "/api/v1/sessions" : "/api/v1/users",
+        mode === "login"
+          ? accountType === "cliente"
+            ? "/api/v1/sessions"
+            : "/api/v1/loja/sessions"
+          : accountType === "cliente"
+            ? "/api/v1/users"
+            : "/api/v1/lojas",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(
             mode === "login"
               ? { email, password }
-              : { username, email, password },
+              : accountType === "cliente"
+                ? { username, email, password }
+                : { lojaname: username, email, password },
           ),
         },
       );
       const body = (await response.json()) as ApiError;
       if (!response.ok) throw body;
       if (mode === "login") {
-        window.location.assign("/dashboard");
+        window.location.assign(
+          accountType === "cliente" ? "/listalojas" : "/loja/cardapio",
+        );
         return;
       }
       setPassword("");
@@ -69,9 +81,6 @@ export default function HomePage() {
         <div className="auth-top">
           <div className="brand">
             <span className="brand-mark">C</span>
-            <span className="brand-name">
-              caixa<span>certo</span>
-            </span>
           </div>
           <button
             className="icon-button"
@@ -82,39 +91,60 @@ export default function HomePage() {
           </button>
         </div>
         <div className="auth-copy">
-          <div className="eyebrow">GESTÃO FINANCEIRA INTELIGENTE</div>
           <h1>
-            Seu caixa mais claro.
-            <br />
             <span>Seu negócio mais forte.</span>
           </h1>
-          <p>
-            Organize contas a pagar e receber e acompanhe seu resultado em um só
-            lugar.
-          </p>
-          <div className="auth-points">
-            <span>
-              <Icon name="check" /> Visão financeira em tempo real
-            </span>
-            <span>
-              <Icon name="check" /> Compromissos sob controle
-            </span>
-            <span>
-              <Icon name="check" /> Decisões com mais confiança
-            </span>
-          </div>
+          
         </div>
-        <div className="auth-footer">CaixaCerto · Clareza para crescer.</div>
+        <div className="auth-footer">Clareza para crescer.</div>
       </section>
       <section className="auth-form-side">
         <div className="auth-form-card">
           <div className="eyebrow">ACESSO À PLATAFORMA</div>
-          <h2>{mode === "login" ? "Bem-vindo de volta" : "Crie sua conta"}</h2>
+          <h2>
+            {mode === "login"
+              ? accountType === "cliente"
+                ? "Acesso do cliente"
+                : "Acesso da loja"
+              : accountType === "cliente"
+                ? "Crie sua conta"
+                : "Cadastre sua loja"}
+          </h2>
           <p>
             {mode === "login"
-              ? "Entre para acompanhar seu financeiro."
-              : "Comece a organizar suas finanças hoje."}
+              ? accountType === "cliente"
+                ? "Entre para ver as lojas disponíveis."
+                : "Entre para gerenciar seu cardápio."
+              : accountType === "cliente"
+                ? "Comece a organizar suas finanças hoje."
+                : "Cadastre sua loja e publique seu cardápio."}
           </p>
+          <div className="auth-tabs" role="tablist" aria-label="Tipo de conta">
+            <button
+              role="tab"
+              aria-selected={accountType === "cliente"}
+              className={accountType === "cliente" ? "active" : ""}
+              type="button"
+              onClick={() => {
+                setAccountType("cliente");
+                setFeedback(null);
+              }}
+            >
+              Cliente
+            </button>
+            <button
+              role="tab"
+              aria-selected={accountType === "loja"}
+              className={accountType === "loja" ? "active" : ""}
+              type="button"
+              onClick={() => {
+                setAccountType("loja");
+                setFeedback(null);
+              }}
+            >
+              Loja
+            </button>
+          </div>
           <div className="auth-tabs" role="tablist" aria-label="Tipo de acesso">
             <button
               role="tab"
@@ -144,13 +174,17 @@ export default function HomePage() {
           <form onSubmit={submit} className="auth-fields">
             {mode === "register" && (
               <label className="field">
-                Nome de usuário
+                {accountType === "cliente" ? "Nome de usuário" : "Nome da loja"}
                 <input
                   required
                   autoComplete="username"
                   value={username}
                   onChange={(event) => setUsername(event.target.value)}
-                  placeholder="Seu nome de usuário"
+                  placeholder={
+                    accountType === "cliente"
+                      ? "Seu nome de usuário"
+                      : "Nome comercial da loja"
+                  }
                 />
               </label>
             )}
@@ -195,8 +229,12 @@ export default function HomePage() {
               {loading
                 ? "Aguarde..."
                 : mode === "login"
-                  ? "Entrar na plataforma"
-                  : "Criar conta"}
+                  ? accountType === "cliente"
+                    ? "Entrar como cliente"
+                    : "Entrar como loja"
+                  : accountType === "cliente"
+                    ? "Criar conta"
+                    : "Cadastrar loja"}
             </button>
           </form>
           <p className="auth-security">
