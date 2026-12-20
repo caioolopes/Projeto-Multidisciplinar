@@ -8,7 +8,6 @@ import { beforeAll, describe, test, expect } from "vitest";
 beforeAll(async () => {
   await orchestrator.waitForAllServices();
   await orchestrator.clearDatabase();
-  await orchestrator.runPendingMigrations();
 });
 
 describe("GET /api/v1/user", () => {

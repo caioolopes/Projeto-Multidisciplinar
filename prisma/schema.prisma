@@ -26,8 +26,6 @@ model User {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
 
-
-
   sessions            Session[]
   passwordResetTokens PasswordResetToken[]
 
@@ -44,6 +42,7 @@ model Loja {
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
 
   cardapio Cardapio[]
+  sessions LojaSession[]
 
   @@map("lojas")
 }
@@ -77,6 +76,19 @@ model Session {
 
   @@index([userId])
   @@map("sessions")
+}
+
+model LojaSession {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  token     String   @unique
+  lojaId    String   @map("loja_id") @db.Uuid
+  loja      Loja     @relation(fields: [lojaId], references: [id], onDelete: Cascade)
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@index([lojaId])
+  @@map("loja_sessions")
 }
 
 model PasswordResetToken {
