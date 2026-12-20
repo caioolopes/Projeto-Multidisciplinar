@@ -1,5 +1,8 @@
+/node_modules/
+/.next/
+/out/
+/coverage/
+
 .env
-node-modules
-config
-components
-.next
+.env.*
+!.env.example

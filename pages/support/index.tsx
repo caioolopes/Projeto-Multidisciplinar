@@ -4,7 +4,7 @@ import { supportUrl } from "../../config/support";
 
 export default function SupportPage() {
   return (
-    <AppShell title="Suporte" subtitle="Encontre ajuda para usar o CaixaCerto.">
+    <AppShell title="Suporte" subtitle="Encontre ajuda para usar a plataforma.">
       <section className="panel support-panel">
         <span className="support-icon">
           <Icon name="help" size={24} />
@@ -16,7 +16,7 @@ export default function SupportPage() {
           <>
             <p>
               Use o canal oficial configurado para entrar em contato com a
-              equipe do CaixaCerto.
+              equipe de suporte.
             </p>
             <a
               className="button primary"

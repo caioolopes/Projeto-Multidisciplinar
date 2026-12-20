@@ -34,6 +34,16 @@ async function findOneById(id) {
   }
 }
 
+async function findAll() {
+  const results = await database.query(`
+    SELECT id, name AS lojaname, email, created_at, updated_at
+    FROM lojas
+    ORDER BY name ASC;
+  `);
+
+  return results.rows;
+}
+
 async function findOneByLojaname(lojaname) {
   const lojaFound = await runSelectQuery(lojaname);
 
@@ -157,8 +167,8 @@ async function update(lojaId: string, input: Record<string, unknown>) {
         action: "Preencha os campos alterados.",
       });
     }
-    if (field === "lojaname") await validateUniqueUsername(value);
-    if (field === "email") await validateUniqueEmail(value);
+    if (field === "lojaname") await validateUniqueUsername(value, lojaId);
+    if (field === "email") await validateUniqueEmail(value, lojaId);
     values.push(field === "password" ? await password.hash(value) : value);
     const column = field === "lojaname" ? "name" : field;
     assignments.push(`${column} = $${values.length}`);
@@ -171,7 +181,7 @@ async function update(lojaId: string, input: Record<string, unknown>) {
   return result.rows[0];
 }
 
-async function validateUniqueUsername(lojaname) {
+async function validateUniqueUsername(lojaname, excludedId?: string) {
   const results = await database.query({
     text: `
       SELECT
@@ -180,8 +190,9 @@ async function validateUniqueUsername(lojaname) {
         lojas
       WHERE
         LOWER(name) = LOWER($1)
+        AND ($2::uuid IS NULL OR id <> $2::uuid)
       ;`,
-    values: [lojaname],
+    values: [lojaname, excludedId || null],
   });
 
   if (results.rowCount > 0) {
@@ -193,7 +204,7 @@ async function validateUniqueUsername(lojaname) {
   }
 }
 
-async function validateUniqueEmail(email) {
+async function validateUniqueEmail(email, excludedId?: string) {
   const results = await database.query({
     text: `
       SELECT
@@ -202,8 +213,9 @@ async function validateUniqueEmail(email) {
         lojas
       WHERE
         LOWER(email) = LOWER($1)
+        AND ($2::uuid IS NULL OR id <> $2::uuid)
       ;`,
-    values: [email],
+    values: [email, excludedId || null],
   });
 
   if (results.rowCount > 0) {
@@ -224,6 +236,7 @@ const loja = {
   profile,
   create,
   findOneById,
+  findAll,
   findOneByLojaname,
   findOneByEmail,
   update,

@@ -28,9 +28,6 @@ export default function StatusPage() {
       <div className="status-wrap">
         <div className="brand">
           <span className="brand-mark">C</span>
-          <span className="brand-name">
-            caixa<span>certo</span>
-          </span>
         </div>
         <Link href="/dashboard" className="button">
           Voltar à visão geral
